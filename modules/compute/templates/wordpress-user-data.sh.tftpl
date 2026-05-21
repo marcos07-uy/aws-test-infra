@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euxo pipefail
+
+dnf install -y httpd php php-mysqlnd php-fpm php-mbstring php-gd php-xml wget tar
+
+systemctl enable --now php-fpm
+systemctl enable --now httpd
+
+cd /tmp
+wget "https://wordpress.org/wordpress-${wordpress_version}.tar.gz"
+tar -xzf "wordpress-${wordpress_version}.tar.gz"
+cp -R wordpress/. /var/www/html/
+
+cat > /var/www/html/wp-config.php <<'PHP'
+<?php
+define('DB_NAME', ${db_name});
+define('DB_USER', ${db_username});
+define('DB_PASSWORD', ${db_password});
+define('DB_HOST', ${db_endpoint});
+define('DB_CHARSET', 'utf8');
+define('DB_COLLATE', '');
+
+define('AUTH_KEY',         ${salts[0]});
+define('SECURE_AUTH_KEY',  ${salts[1]});
+define('LOGGED_IN_KEY',    ${salts[2]});
+define('NONCE_KEY',        ${salts[3]});
+define('AUTH_SALT',        ${salts[4]});
+define('SECURE_AUTH_SALT', ${salts[5]});
+define('LOGGED_IN_SALT',   ${salts[6]});
+define('NONCE_SALT',       ${salts[7]});
+
+$table_prefix = 'wp_';
+
+define('WP_DEBUG', false);
+
+if (!defined('ABSPATH')) {
+    define('ABSPATH', __DIR__ . '/');
+}
+
+require_once ABSPATH . 'wp-settings.php';
+PHP
+
+chown -R apache:apache /var/www/html
+find /var/www/html -type d -exec chmod 0755 {} \;
+find /var/www/html -type f -exec chmod 0644 {} \;
+
+systemctl restart php-fpm
+systemctl restart httpd

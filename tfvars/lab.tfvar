@@ -1,0 +1,39 @@
+aws_region   = "us-east-1"
+project_name = "wordpress-lab"
+environment  = "lab"
+
+vpc_cidr             = "10.40.0.0/16"
+public_subnet_cidrs  = ["10.40.0.0/24", "10.40.1.0/24"]
+private_subnet_cidrs = ["10.40.10.0/24", "10.40.11.0/24"]
+data_subnet_cidrs    = ["10.40.20.0/24", "10.40.21.0/24"]
+
+# Public lab website access. Restrict this to your trusted IP/CIDR if desired.
+allowed_http_cidr_blocks = ["0.0.0.0/0"]
+
+# Replace with your public IP in CIDR form before enabling SSH.
+# Example: ["203.0.113.10/32"]
+admin_cidr_blocks = []
+
+# Bastion-backed SSH access into the private subnet. Replace admin_cidr_blocks
+# before applying.
+enable_bastion = true
+
+# Leave null when Terraform should generate the EC2 key pair for the bastion
+# and private instances.
+key_pair_name = null
+create_ssh_key_pair = true
+bastion_instance_type = "t3.micro"
+
+# Useful for bootstrapping the private EC2 instance, but it has hourly cost.
+# Set false only if you provide another outbound path.
+enable_nat_gateway = true
+
+instance_type       = "t3.micro"
+root_volume_size_gb = 10
+
+db_instance_class       = "db.t4g.micro"
+db_allocated_storage_gb = 20
+rds_skip_final_snapshot = true
+
+db_name = "wordpress"
+wordpress_version = "6.8.2"

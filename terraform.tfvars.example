@@ -1,0 +1,45 @@
+aws_region   = "us-east-1"
+project_name = "wordpress-lab"
+environment  = "dev"
+
+# For a real lab, replace this with your current public IP in CIDR form.
+# Example: ["203.0.113.10/32"]
+admin_cidr_blocks = []
+
+# Leave null to disable SSH. Set to an existing EC2 key pair name to enable SSH
+# through the bastion host from admin_cidr_blocks.
+key_pair_name = null
+
+# Set true to have Terraform generate an EC2 key pair and write the private key
+# to ssh_private_key_path during apply. Do not set this together with
+# key_pair_name.
+create_ssh_key_pair = false
+
+# Optional override for the generated key pair name and local private key path.
+generated_key_pair_name = null
+ssh_private_key_path    = null
+
+# Bastion host for SSH jump access into private subnets. When enabled, set
+# admin_cidr_blocks to your current public IP in CIDR form.
+enable_bastion        = false
+bastion_instance_type = "t3.micro"
+
+# Public lab website access. Restrict this if you only want trusted networks.
+allowed_http_cidr_blocks = ["0.0.0.0/0"]
+
+# NAT Gateway is useful for bootstrapping the private EC2 instance, but it has
+# hourly cost. Set false only if you provide another outbound path.
+enable_nat_gateway = true
+
+instance_type            = "t3.micro"
+root_volume_size_gb      = 10
+db_instance_class        = "db.t4g.micro"
+db_allocated_storage_gb  = 20
+rds_skip_final_snapshot  = true
+
+db_name = "wordpress"
+wordpress_version = "6.8.2"
+
+# Set database credentials through environment variables instead of this file.
+# Both values are required:
+#   source scripts/export-db-secrets.sh
